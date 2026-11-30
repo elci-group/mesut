@@ -166,8 +166,8 @@ async fn label_cardinality_cap_bounds_history() {
         .await;
     }
     assert!(
-        runtime.workload_overflow() > 0,
-        "expected overflow counts beyond the 8-label cap"
+        runtime.workload_evictions() > 0,
+        "expected LRU evictions beyond the 8-label cap"
     );
     assert!(runtime.workload_profiles().len() <= 8);
     // Scheduling continues to work for capped labels (neutral bucket).

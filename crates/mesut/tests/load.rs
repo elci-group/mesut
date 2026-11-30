@@ -100,8 +100,10 @@ async fn priority_scheduling_reorders_queued_work_under_saturation() {
         let order = order.clone();
         let work = Work::new(WorkKind::Compute)
             .with_priority(priority)
-            .with_job(move |_| Ok(vec![]))
-            .on_complete(move |_| order.lock().unwrap().push(priority));
+            .with_job(move |_| {
+                order.lock().unwrap().push(priority);
+                Ok(vec![])
+            });
         let (work, rx) = track(work);
         runtime.submit(work).await.unwrap();
         receivers.push(rx);
@@ -110,8 +112,10 @@ async fn priority_scheduling_reorders_queued_work_under_saturation() {
         let order = order.clone();
         let work = Work::new(WorkKind::Compute)
             .with_priority(priority)
-            .with_job(move |_| Ok(vec![]))
-            .on_complete(move |_| order.lock().unwrap().push(priority));
+            .with_job(move |_| {
+                order.lock().unwrap().push(priority);
+                Ok(vec![])
+            });
         let (work, rx) = track(work);
         runtime.submit(work).await.unwrap();
         receivers.push(rx);
@@ -194,8 +198,7 @@ async fn adaptive_scheduling_prefers_labels_with_shorter_learned_duration() {
         let order = order.clone();
         let work = Work::new(WorkKind::Compute)
             .with_label(label)
-            .with_job(|_| Ok(vec![]))
-            .on_complete(move |_| order.lock().unwrap().push(label));
+            .with_job(move |_| { order.lock().unwrap().push(label); Ok(vec![]) });
         let (work, rx) = track(work);
         runtime.submit(work).await.unwrap();
         receivers.push(rx);
@@ -265,11 +268,7 @@ async fn adaptive_aging_rescues_starved_long_task() {
     let mut receivers = Vec::new();
     let long = Work::new(WorkKind::Compute)
         .with_label("long")
-        .with_job(|_| Ok(vec![]))
-        .on_complete({
-            let order = order.clone();
-            move |_| order.lock().unwrap().push("long")
-        });
+        .with_job({ let order = order.clone(); move |_| { order.lock().unwrap().push("long"); Ok(vec![]) } });
     let (long, long_done) = track(long);
     runtime.submit(long).await.unwrap();
     // Hold the long task past the 100ms aging threshold before any short
@@ -279,8 +278,7 @@ async fn adaptive_aging_rescues_starved_long_task() {
         let order = order.clone();
         let work = Work::new(WorkKind::Compute)
             .with_label("short")
-            .with_job(|_| Ok(vec![]))
-            .on_complete(move |_| order.lock().unwrap().push("short"));
+            .with_job(move |_| { order.lock().unwrap().push("short"); Ok(vec![]) });
         let (work, rx) = track(work);
         runtime.submit(work).await.unwrap();
         receivers.push(rx);

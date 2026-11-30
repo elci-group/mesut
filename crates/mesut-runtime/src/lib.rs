@@ -14,6 +14,7 @@ pub use pipeline::*;
 
 mod config;
 mod coordination;
+mod index;
 mod errors;
 mod native;
 mod pipeline;
@@ -103,11 +104,7 @@ impl MesuT {
     }
 
     pub async fn cancel(&self, task_id: TaskId) -> TaskResult<()> {
-        if let Some(entry) = self.coordination.state.lock().tasks.get(&task_id) {
-            entry.token.cancel();
-        }
-        self.coordination.changed.notify_waiters();
-        Ok(())
+        self.coordination.cancel(task_id).await
     }
 
     pub fn task_state(&self, task_id: TaskId) -> Option<String> {
@@ -136,10 +133,10 @@ impl MesuT {
         self.coordination.workload.profiles()
     }
 
-    /// Times a new label was dropped because
-    /// [`RuntimeConfig::adaptive_max_labels`] was full.
-    pub fn workload_overflow(&self) -> usize {
-        self.coordination.workload.overflow()
+    /// Labels evicted (least-recently-observed first) because
+    /// [`RuntimeConfig::adaptive_max_labels`] was reached.
+    pub fn workload_evictions(&self) -> u64 {
+        self.coordination.workload.evictions()
     }
 
     /// A snapshot of cumulative submission/completion counters and

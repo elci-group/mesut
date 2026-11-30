@@ -53,7 +53,7 @@ impl RuntimeConfig {
             enable_animations: true,
             backpressure_threshold: 1000,
             adaptive_window: 16,
-            adaptive_max_labels: 1024,
+            adaptive_max_labels: 4096,
             adaptive_profile_ttl: Some(Duration::from_secs(60)),
             adaptive_aging: Some(Duration::from_millis(250)),
             shutdown_grace: Some(Duration::from_secs(30)),
